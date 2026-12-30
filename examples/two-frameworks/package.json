@@ -16,7 +16,7 @@
     "@asmjs/renderer-svelte": "workspace:*",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "svelte": "5.57.0"
+    "svelte": "5.62.0"
   },
   "devDependencies": {
     "@asmjs/cli": "workspace:*",

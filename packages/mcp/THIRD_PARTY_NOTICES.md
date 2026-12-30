@@ -7,7 +7,7 @@ every one of those packages.
 
 ## Packages
 
-- @modelcontextprotocol/sdk 1.30.0: MIT
+- @modelcontextprotocol/sdk 1.32.3: MIT
   - Copyright (c) 2024 Anthropic, PBC
 - ajv 8.20.0: MIT
   - Copyright (c) 2015-2021 Evgeny Poberezkin
@@ -15,7 +15,7 @@ every one of those packages.
   - Copyright (c) 2020 Evgeny Poberezkin
 - fast-deep-equal 3.1.3: MIT
   - Copyright (c) 2017 Evgeny Poberezkin
-- fast-uri 3.1.6: BSD-3-Clause
+- fast-uri 3.1.9: BSD-3-Clause
   - Copyright (c) 2011-2021, Gary Court until https://github.com/garycourt/uri-js/commit/a1acf730b4bba3f1097c9f52e7d9d3aba8cdcaae
   - Copyright (c) 2021-present The Fastify team <https://github.com/fastify/fastify#team>
 - json-schema-traverse 1.0.0: MIT
