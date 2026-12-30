@@ -50,8 +50,9 @@ explicit diagnosis, not a pull-request prerequisite. Fix any failed check before
    not a pull-request prerequisite.
 3. Conventional commit messages (`feat:`, `fix:`, `docs:`, `chore:`), enforced on commit. The
    header is at most 100 characters and a scope is never empty; a line after the header runs
-   past 100 only when it holds a URL. `commitlint.config.mjs` is the whole rule. No
-   attribution trailers of any kind other than `Signed-off-by`.
+   past 100 only when it holds a URL. The body of a `fix:` commit names its issue, as in
+   `Fixes #12`. `commitlint.config.mjs` is the whole rule. No attribution trailers of any kind
+   other than `Signed-off-by`.
 4. Squash merge only; the pull request title becomes the commit message.
 
 ## Code of Conduct

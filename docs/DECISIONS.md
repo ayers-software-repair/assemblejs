@@ -9066,3 +9066,18 @@ A real browser reproduced old cached shapes at both page locations despite fresh
 asset bytes. Therefore warm-cache browser proof and actual rendered header/hero inspection
 are required, in addition to source/delivery byte checks. No redraw or browser-cache purge
 is the product fix. The current landing and app/base holds are otherwise unchanged.
+
+### 2026-12-30: platform pin at v0.112.0
+
+`ayersPlatform` moves from `v0.100.0` to `v0.112.0`.
+
+- **Copies.** Of the files taken from `platform/codestyle`, two changed between the tags:
+  `check-conventional.sh` and `commitlint.config.mjs`. Both are recopied. The other sixteen
+  and `.editorconfig` are byte for byte the same at both tags.
+- **The rule that changed.** A `fix` commit's body must name its issue, as `#N`. Both
+  implementations give the recorded verdict on the new messages.
+- **The site.** The kit at `v0.112.0` renders all 16 pages exactly as they are committed.
+- No kind of file is added here that was not already taken from platform.
+
+The AssembleJS app must be completely open source (owner, 2026-12-30). How it is built is not
+decided, and no app code is added here.

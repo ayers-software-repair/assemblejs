@@ -27,11 +27,11 @@ import { pathToFileURL } from "node:url";
 import { offThePin } from "./platform-pin.mjs";
 
 export const HOUSE = {
-  tag: "v0.100.0",
+  tag: "v0.112.0",
   directory: "scripts/house",
   files: {
-    "check-conventional.sh": "e5a1139167d832dc8eecc00a50732f252c21a14799f77618c6160a0d8cee1258",
-    "commitlint.config.mjs": "8fda08245d3460ba40bbf9cf22a9bc6a46d020dbc6784580232127e3cc303848",
+    "check-conventional.sh": "5ef429fb85f309f45cf4ba86bceaa0a455c8f3308f32ed7b5510ebb50a362b7b",
+    "commitlint.config.mjs": "7054108e2b5e337adb32ae500f118f53dd9271d71e1d9ba2ee304022ed4781c4",
     "gates_range.sh": "c49e18b2b53fe1bb7fe0924954d40dd1dc422f9e082480681b90ffd224262dae",
     "codestyle_key.sh": "43dfa71cc806bcbab4d6200b627f52c8d6c9b10fdf77f58b1a527825bfdb0c93",
     "ci-reuse.mjs": "8a33bd2b75f7cc11e860b203427f6c6cc1a4837971fa995994cfb226903d9ac7",
@@ -67,9 +67,10 @@ const SCISSORS = "# ------------------------ >8 ------------------------";
 export const FIXTURES = [
   // The house script's own fixtures, as its self-test lists them: first the ones it accepts.
   rule("feat: add the pack consent step", PASS),
-  rule("fix(console): repoint the drift pin", PASS),
+  rule("fix(console): repoint the drift pin\n\nFixes #3", PASS),
   rule("refactor!: drop the legacy reader", PASS),
   rule("docs: note the pin", PASS),
+  rule("chore: fix the typo", PASS),
   rule('Revert "fix: switch profile matches back\'s letter spacing"', PASS),
   rule('Reapply "fix: the thing"', PASS),
   rule("Merge branch 'main' into next", PASS),
@@ -80,6 +81,9 @@ export const FIXTURES = [
   rule("squash! feat: add the thing", PASS),
   rule("amend! feat: add the thing", PASS),
   rule("feat: add the thing\n\nA body line.\n\nRefs: #7", PASS),
+  rule("fix: stop the loop\n\nCloses #12", PASS),
+  rule("fix(console)!: repoint the pin\n\nA body line.\nSee #7 for the report.", PASS),
+  rule("feat: add the thing without an issue", PASS),
   rule(`feat: add the thing\n\nSee https://example.test/${LONG} for the whole of it.`, PASS),
   rule(`feat: add the thing\n\n# ${LONG}\nA body line.`, PASS),
   rule(`feat: add the thing\n\nA body line.\n${SCISSORS}\ndiff --git ${LONG}`, PASS),
@@ -101,6 +105,13 @@ export const FIXTURES = [
   rule(`feat: ${LONG}`, FAIL),
   rule(`feat: add the thing\n\n${LONG}`, FAIL),
   rule(`feat: add the thing\n\nA body line.\n\nRefs: ${LONG}`, FAIL),
+  rule("fix: stop the loop", FAIL),
+  rule("fix(console): stop the loop\n\nA body line with no issue.", FAIL),
+  rule("fix!: stop the loop\n\nIssue 12 only", FAIL),
+  rule("fix: stop the loop\n\n#12 on a line of its own is a git comment", FAIL),
+  rule("fix: stop the loop\n\nSee https://example.test/issues/#12", FAIL),
+  rule("fix: stop the loop\n\nSwitch to C#7 syntax", FAIL),
+  rule("fix: stop the loop\n\nSet color:#123456 on the rule", FAIL),
   // The edges of the same rule.
   rule("chore(deps): bump the thing", PASS),
   rule("perf: speed up the scan", PASS),

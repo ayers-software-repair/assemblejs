@@ -13,6 +13,7 @@
 //   - the length of the lines after the header is read the script's way, in place of commitlint's
 //     body and footer rules: a line that begins with # is a comment, git's scissors line ends the
 //     message, and a line holding a URL may run long.
+//   - a fix commit's body names its issue (#N, at a word start) on a line that does not begin with #.
 const MAX = 100;
 const SCISSORS = "# ------------------------ >8 ------------------------";
 const GIT_OWN =
@@ -33,6 +34,11 @@ export default {
     {
       rules: {
         "scope-not-blank": ({ header }) => [!/^\w+\(\s*\)/.test(header ?? ""), "scope must not be empty parentheses"],
+        "fix-names-issue": ({ header, raw }) => [
+          !/^fix(\([^)]*\))?!?: /.test(header ?? "") ||
+            linesAfterHeader(raw).some((line) => /(^|[\s(])#\d+\b/.test(line)),
+          "a fix commit's body must name its issue (#N)",
+        ],
         "line-max-length": ({ raw }) => [
           linesAfterHeader(raw).every((line) => line.length <= MAX || /https?:\/\/\S+/.test(line)),
           `a line after the header must not be longer than ${MAX} characters unless it holds a URL`,
@@ -45,6 +51,7 @@ export default {
     "body-max-line-length": [0],
     "footer-max-line-length": [0],
     "line-max-length": [2, "always"],
+    "fix-names-issue": [2, "always"],
     "scope-not-blank": [2, "always"],
   },
 };

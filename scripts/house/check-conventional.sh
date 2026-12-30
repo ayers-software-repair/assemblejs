@@ -15,6 +15,9 @@
 # Every line after the header is at most 100 characters, unless it holds a URL. A line that begins
 # with # is a comment and is not read, nor is anything from git's scissors line on.
 #
+# A `fix` commit's body names the issue it closes, as #N, at the start of a word, on a line that does not begin
+# with # (git drops those as comments; a URL fragment or C#7 does not name an issue), so a fix can be traced to its report.
+#
 # A message git itself writes is not judged at all: a merge, a revert or a reapply in git's own
 # quoted form, and an autosquash marker (fixup!, squash!, amend!). A revert written by hand takes
 # the revert type like any other header.
@@ -55,7 +58,7 @@ check_header() {
 
 # Returns 0 when the whole message in the file conforms; prints the reason and returns 1 when not.
 check_message() {
-  local file="$1" header line n=1
+  local file="$1" header line n=1 names_issue=0
   header=$(head -n1 "$file")
   if git_own "$header"; then return 0; fi
   check_header "$header" || return 1
@@ -63,10 +66,14 @@ check_message() {
     n=$((n + 1))
     [ "$line" = "$SCISSORS" ] && break
     case "$line" in '#'*) continue ;; esac
+    if grep -Eq '(^|[[:space:](])#[0-9]+\b' <<<"$line"; then names_issue=1; fi
     if [ "${#line}" -gt "$MAX" ] && ! grep -Eq 'https?://[^[:space:]]+' <<<"$line"; then
       echo "line $n is ${#line} chars, over the $MAX limit (only a line holding a URL may run longer)" >&2; return 1
     fi
   done < <(tail -n +2 "$file")
+  if [ "$names_issue" -eq 0 ] && grep -Eq '^fix(\([^)]*\))?!?: ' <<<"$header"; then
+    echo "a fix commit's body must name its issue (#N)" >&2; return 1
+  fi
   return 0
 }
 
@@ -82,11 +89,13 @@ if [ "${1:-}" = "--self-test" ]; then
   hook() { printf '%b\n' "$1" > "$m"; bash "$self" --message "$m" >/dev/null 2>&1; }
   long=$(printf 'x%.0s' {1..101})
   ok_msgs=(
-    "feat: add the pack consent step" "fix(console): repoint the drift pin" "refactor!: drop the legacy reader" "docs: note the pin"
+    "feat: add the pack consent step" "fix(console): repoint the drift pin\n\nFixes #3" "refactor!: drop the legacy reader" "docs: note the pin" "chore: fix the typo"
     'Revert "fix: switch profile matches back'"'"'s letter spacing"' 'Reapply "fix: the thing"'
     "Merge branch 'main' into next" "Merge tag 'v1.0.0'" "Merge remote-tracking branch 'origin/main'" "Merge pull request #7 from a/b"
     "fixup! feat: add the thing" "squash! feat: add the thing" "amend! feat: add the thing"
     "feat: add the thing\n\nA body line.\n\nRefs: #7"
+    "fix: stop the loop\n\nCloses #12" "fix(console)!: repoint the pin\n\nA body line.\nSee #7 for the report."
+    "feat: add the thing without an issue"
     "feat: add the thing\n\nSee https://example.test/$long for the whole of it."
     "feat: add the thing\n\n# $long\nA body line."
     "feat: add the thing\n\nA body line.\n$SCISSORS\ndiff --git $long"
@@ -98,6 +107,11 @@ if [ "${1:-}" = "--self-test" ]; then
     "Merged in the side branch" "feat: $long"
     "feat: add the thing\n\n$long"
     "feat: add the thing\n\nA body line.\n\nRefs: $long"
+    "fix: stop the loop" "fix(console): stop the loop\n\nA body line with no issue." "fix!: stop the loop\n\nIssue 12 only"
+    "fix: stop the loop\n\n#12 on a line of its own is a git comment"
+    "fix: stop the loop\n\nSee https://example.test/issues/#12"
+    "fix: stop the loop\n\nSwitch to C#7 syntax"
+    "fix: stop the loop\n\nSet color:#123456 on the rule"
   )
   for msg in "${ok_msgs[@]}"; do
     hook "$msg" || { echo "conventional self-test FAILED: refused a valid message: $msg" >&2; exit 1; }
@@ -129,7 +143,7 @@ if [ "${1:-}" = "--self-test" ]; then
   grep -q "dead floor" <<<"$out" || { echo "conventional self-test FAILED: dead floor not named; got: $out" >&2; exit 1; }
   : > "$r/.codestyle"
   if ci "$c0" "$c3" >/dev/null 2>&1; then echo "conventional self-test FAILED: passed with no gates_since key" >&2; exit 1; fi
-  echo "conventional self-test: accepted ${#ok_msgs[@]} valid messages and refused ${#bad_msgs[@]} bad ones, in the hook's own mode; a range judges each commit's body too; the gates_since floor exempts pre-adoption history, never widens, and a dead or missing floor fails closed"
+  echo "conventional self-test: accepted ${#ok_msgs[@]} valid messages and refused ${#bad_msgs[@]} bad ones, in the hook's own mode (a fix body must name its issue); a range judges each commit's body too; the gates_since floor exempts pre-adoption history, never widens, and a dead or missing floor fails closed"
   exit 0
 fi
 
