@@ -78,7 +78,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "sort-package-json": "4.0.0",
-    "svelte": "5.57.0",
+    "svelte": "5.62.0",
     "svelte-check": "4.7.7",
     "syncpack": "15.3.3",
     "typedoc": "0.28.20",
