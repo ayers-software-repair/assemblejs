@@ -42,8 +42,8 @@
   },
   "dependencies": {
     "ejs": "6.0.1",
-    "handlebars": "4.7.9",
-    "markdown-it": "15.0.2",
+    "handlebars": "4.7.10",
+    "markdown-it": "15.0.3",
     "nunjucks": "3.2.4",
     "pug": "3.0.4"
   },

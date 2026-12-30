@@ -45,7 +45,7 @@
     "acorn": "8.18.0",
     "esbuild": "0.28.2",
     "postcss": "8.5.28",
-    "postcss-selector-parser": "7.1.6"
+    "postcss-selector-parser": "7.2.1"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
