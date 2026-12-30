@@ -1,5 +1,11 @@
 # Todo
 
+## AssembleJS app, on parts shared with Howland (owner, 2026-12-30)
+
+- [x] Move the platform pin and its copies to `v0.112.0`.
+- [ ] Read the next site after the deploy at the new pin.
+- [ ] Write the app plan, with the parts to share through platform and the order to move them.
+
 ## Selected interlocking logo (owner, 2026-11-03)
 
 - [x] Replace the rejected hexagon mark and favicon with the selected editable interlocking
