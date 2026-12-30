@@ -9067,14 +9067,9 @@ asset bytes. Therefore warm-cache browser proof and actual rendered header/hero 
 are required, in addition to source/delivery byte checks. No redraw or browser-cache purge
 is the product fix. The current landing and app/base holds are otherwise unchanged.
 
-### 2026-12-30: one pin at platform v0.112.0, and the app is off hold
+### 2026-12-30: platform pin at v0.112.0
 
-The owner took the AssembleJS app off its November hold: it follows Howland's app and shares
-parts with it through platform. A shared part is changed in platform and tagged there; each
-product then moves its own pin, and no product edits its copy. This repository is public and
-platform is private, so the owner names each kind of app part before it is copied here.
-
-`ayersPlatform` moves from `v0.100.0` to `v0.112.0`, as the first step.
+`ayersPlatform` moves from `v0.100.0` to `v0.112.0`.
 
 - **Copies.** Of the files taken from `platform/codestyle`, two changed between the tags:
   `check-conventional.sh` and `commitlint.config.mjs`. Both are recopied. The other sixteen
@@ -9083,3 +9078,6 @@ platform is private, so the owner names each kind of app part before it is copie
   implementations give the recorded verdict on the new messages.
 - **The site.** The kit at `v0.112.0` renders all 16 pages exactly as they are committed.
 - No kind of file is added here that was not already taken from platform.
+
+The AssembleJS app must be completely open source (owner, 2026-12-30). How it is built is not
+decided, and no app code is added here.
