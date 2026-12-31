@@ -30,6 +30,9 @@ describe("adding an assembly through the agent surface", () => {
       'place it with place_assembly, or by writing <assembly name="cart"></assembly> into a page template',
     ]);
     expect(addAssembly(resolveRoot(dir), "nav", "html").next).toHaveLength(1);
+    expect(addAssembly(resolveRoot(dir), "panel", "react").next?.join("\n")).toContain(
+      "install @types/react as a development dependency",
+    );
   });
 
   it("refuses with the fix, and writes nothing", () => {

@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, rmdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { DeadLinkError, isOccupied, rendererProblems } from "@asmjs/build";
+import { typesProblems } from "@asmjs/check";
 import { planAssembly } from "@asmjs/cli";
 import type { ProjectRoot } from "../root/project-root.js";
 import { withinRoot } from "../root/within-root.js";
@@ -69,12 +70,10 @@ export class AssemblyReview {
       absolute: withinRoot(this.root, change.path),
     }));
     const next = [
-      ...rendererProblems(
-        this.root.path,
-        plan.name,
-        plan.renderer,
-        plan.changes[0]?.path ?? "",
-      ).map((problem) => `${problem.fix}: ${problem.message}`),
+      ...[
+        ...rendererProblems(this.root.path, plan.name, plan.renderer, plan.changes[0]?.path ?? ""),
+        ...typesProblems(this.root.path, [plan]),
+      ].map((problem) => `${problem.fix}: ${problem.message}`),
       `place it with place_assembly, or by writing ${plan.tag} into a page template`,
     ];
     mkdirSync(dirname(directory), { recursive: true });

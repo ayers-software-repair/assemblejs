@@ -101,9 +101,23 @@ describe("adding an assembly from the command line", () => {
     );
   });
 
+  // Following what it said, and the README, left `npm run typecheck` failing on the view it wrote.
+  it("says which types a React view needs, which only check said", () => {
+    const { io, said } = quiet();
+    expect(addAssembly("panel", "react", project(), io)).toBe(0);
+    for (const types of ["@types/react", "@types/react-dom"]) {
+      expect(said.join("\n")).toContain(`install ${types} as a development dependency`);
+    }
+  });
+
   it("says nothing of a renderer the project has installed, or of plain html", () => {
     const { io, said } = quiet();
-    expect(addAssembly("panel", "react", installed(), io)).toBe(0);
+    const root = installed();
+    for (const types of ["react", "react-dom"]) {
+      mkdirSync(join(root, "node_modules", "@types", types), { recursive: true });
+      writeFileSync(join(root, "node_modules", "@types", types, "package.json"), "{}");
+    }
+    expect(addAssembly("panel", "react", root, io)).toBe(0);
     expect(said.join("\n")).not.toContain("not installed");
     const plain = quiet();
     expect(addAssembly("cart", "html", project(), plain.io)).toBe(0);

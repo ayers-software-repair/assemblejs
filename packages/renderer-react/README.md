@@ -8,6 +8,7 @@ Inside an AssembleJS project:
 
 ```sh
 npm install @asmjs/renderer-react react react-dom
+npm install --save-dev @types/react @types/react-dom
 npx assemblejs add assembly cart --renderer react
 ```
 
