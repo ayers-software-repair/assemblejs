@@ -23,13 +23,13 @@ const said = (root: string, renderer: string): string[] =>
 describe("what stops a view being built for want of its renderer", () => {
   it("is nothing for plain html, or for a renderer the project has installed", () => {
     expect(said(project(), "html")).toEqual([]);
-    expect(said(project("@asmjs/renderer-react"), "react")).toEqual([]);
+    expect(said(project("@asmjs/renderer-react", "react"), "react")).toEqual([]);
     expect(said(project("@asmjs/renderer-svelte", "svelte"), "svelte")).toEqual([]);
     expect(said(project("@asmjs/renderer-templates"), "pug")).toEqual([]);
   });
 
   it("is the renderer's package, at the view, where the project has not installed it", () => {
-    expect(said(project(), "react")).toEqual([
+    expect(said(project("react"), "react")).toEqual([
       'src/assemblies/cart/cart.x | "cart" is a react assembly and @asmjs/renderer-react is not installed | install @asmjs/renderer-react',
     ]);
     expect(said(project(), "ejs")).toEqual([
@@ -37,8 +37,19 @@ describe("what stops a view being built for want of its renderer", () => {
     ]);
   });
 
-  // Svelte and Vue views are compiled by the compiler the project installed.
-  it("is the framework too, at the manifest, where the build compiles with the project's own", () => {
+  // Only Svelte and Vue were asked for: a React project under pnpm did as it was told, installed
+  // the renderer alone, and its build then could not resolve "react/jsx-runtime".
+  it("is the framework too, at the manifest, for every framework a view imports", () => {
+    for (const [renderer, named, framework] of [
+      ["lit", "Lit", "lit"],
+      ["preact", "Preact", "preact"],
+      ["react", "React", "react"],
+      ["solid", "Solid", "solid-js"],
+    ] as const) {
+      expect(said(project(`@asmjs/renderer-${renderer}`), renderer)).toEqual([
+        `package.json | this project has ${named} assemblies and ${framework} is not installed | install ${framework}`,
+      ]);
+    }
     expect(said(project(), "vue")).toEqual([
       "package.json | this project has Vue assemblies and vue is not installed | install vue",
       'src/assemblies/cart/cart.x | "cart" is a vue assembly and @asmjs/renderer-vue is not installed | install @asmjs/renderer-vue',

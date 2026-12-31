@@ -13,13 +13,14 @@ export const RENDERER_PACKAGES: Readonly<Record<string, RendererPackage>> = {
   lit: {
     name: "lit",
     package: "@asmjs/renderer-lit",
+    framework: "lit",
     browserSetup: "@asmjs/renderer-lit/hydration-support",
   },
-  preact: { name: "preact", package: "@asmjs/renderer-preact" },
-  react: { name: "react", package: "@asmjs/renderer-react" },
-  solid: { name: "solid", package: "@asmjs/renderer-solid" },
-  svelte: { name: "svelte", package: "@asmjs/renderer-svelte", compiler: "svelte" },
-  vue: { name: "vue", package: "@asmjs/renderer-vue", compiler: "vue" },
+  preact: { name: "preact", package: "@asmjs/renderer-preact", framework: "preact" },
+  react: { name: "react", package: "@asmjs/renderer-react", framework: "react" },
+  solid: { name: "solid", package: "@asmjs/renderer-solid", framework: "solid-js" },
+  svelte: { name: "svelte", package: "@asmjs/renderer-svelte", framework: "svelte" },
+  vue: { name: "vue", package: "@asmjs/renderer-vue", framework: "vue" },
   ...Object.fromEntries(
     TEMPLATE_RENDERERS.map((name) => [
       name,

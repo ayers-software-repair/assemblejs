@@ -9,7 +9,8 @@ import { RENDERER_PACKAGES } from "./renderer-packages.js";
 /**
  * What stops one assembly's view being built for want of its renderer: a renderer this version
  * cannot build; its package, where the project has not installed it; and the framework itself,
- * where the build compiles a view with the project's own compiler and the project has none.
+ * which the view imports. A package manager that keeps each package's own dependencies out of
+ * the project's reach, as pnpm does, leaves a framework the project did not install unfound.
  * Plain html needs nothing.
  *
  * One reading, asked by the build of every assembly a project has and by `add assembly` of the
@@ -36,13 +37,13 @@ export function rendererProblems(
     ];
   }
   const problems: ProjectProblem[] = [];
-  if (known.compiler !== undefined && findPackage(root, known.compiler) === undefined) {
-    const framework = `${known.name.slice(0, 1).toUpperCase()}${known.name.slice(1)}`;
+  if (known.framework !== undefined && findPackage(root, known.framework) === undefined) {
+    const named = `${known.name.slice(0, 1).toUpperCase()}${known.name.slice(1)}`;
     problems.push({
       path: join(root, "package.json"),
       rule: "a-view-needs-its-renderer",
-      message: `this project has ${framework} assemblies and ${known.compiler} is not installed`,
-      fix: `install ${known.compiler}`,
+      message: `this project has ${named} assemblies and ${known.framework} is not installed`,
+      fix: `install ${known.framework}`,
     });
   }
   if (findPackage(root, known.package) === undefined) {

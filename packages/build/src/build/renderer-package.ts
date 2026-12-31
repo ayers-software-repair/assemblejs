@@ -7,10 +7,10 @@ export interface RendererPackage {
   /** Exports `renderToMarkup(view, input)`, and `hydrate(view)` from its `/client` entry. */
   readonly package: string;
   /**
-   * The framework's own package, where the build compiles a view with the compiler the project
-   * installed (Svelte, Vue), so the project must have installed it for a view to build.
+   * The framework's own package, which the project must have installed for a view to build: the
+   * view imports it, and a Svelte or Vue view is compiled by it. The template languages have none.
    */
-  readonly compiler?: string;
+  readonly framework?: string;
   /**
    * A module of the package the page must load before any assembly's own, when the framework
    * needs one installed first (Lit's hydration support).

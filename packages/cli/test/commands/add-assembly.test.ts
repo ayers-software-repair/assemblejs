@@ -23,9 +23,11 @@ const project = (): string => {
 /** A project that has installed one renderer, as far as a build looks to find it. */
 const installed = (): string => {
   const root = project();
-  const at = join(root, "node_modules", "@asmjs", "renderer-react");
-  mkdirSync(at, { recursive: true });
-  writeFileSync(join(at, "package.json"), "{}");
+  for (const name of ["@asmjs/renderer-react", "react"]) {
+    const at = join(root, "node_modules", name);
+    mkdirSync(at, { recursive: true });
+    writeFileSync(join(at, "package.json"), "{}");
+  }
   return root;
 };
 const quiet = (): { io: Io; said: string[]; errors: string[] } => {
