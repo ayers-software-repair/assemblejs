@@ -13,6 +13,7 @@ import { addAssembly } from "../commands/add-assembly.js";
 import { newProject } from "../commands/new-project.js";
 import { runDeploy } from "../deploy/run-deploy.js";
 import { readArguments } from "./read-arguments.js";
+import { unusedArgument } from "./unused-argument.js";
 
 const USAGE = `assemblejs <command>
 
@@ -59,6 +60,12 @@ export function run(argv: readonly string[], io: Io): number | Promise<number> {
   if (command === undefined || command === "help" || flags.has("help")) {
     io.log(USAGE);
     return command === undefined ? 2 : 0;
+  }
+
+  const unused = unusedArgument(positional, flags);
+  if (unused !== undefined) {
+    io.error(unused);
+    return 2;
   }
 
   if (command === "new") return newProject(rest[0], cwd, io);
