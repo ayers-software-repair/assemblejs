@@ -5,6 +5,7 @@ import type { Io } from "@asmjs/build";
 import { rendererProblems } from "@asmjs/build";
 import { insideRoot } from "@asmjs/build";
 import { OutsideRootError } from "@asmjs/build";
+import { typesProblems } from "@asmjs/check";
 import { noProject } from "./no-project.js";
 import { planAssembly } from "./plan-assembly.js";
 
@@ -49,7 +50,11 @@ export function addAssembly(name: string, renderer: string, cwd: string, io: Io)
   // The one thing that is NOT written: the author's own server file. It never grows.
   io.log(`\nadd it to a page with ${plan.tag}`);
   const [view = ""] = Object.keys(plan.files);
-  for (const problem of rendererProblems(cwd, name, renderer, join(cwd, view))) {
+  const needs = [
+    ...rendererProblems(cwd, name, renderer, join(cwd, view)),
+    ...typesProblems(cwd, [{ renderer }]),
+  ];
+  for (const problem of needs) {
     io.log(`${problem.message}: ${problem.fix}`);
   }
   return 0;

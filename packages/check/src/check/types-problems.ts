@@ -10,12 +10,12 @@ const REACT_TYPES = ["@types/react", "@types/react-dom"] as const;
 /**
  * What a project with a React view lacks to type-check: React's types, installed as development
  * dependencies, which the TypeScript setup the build writes reads for every React view and the
- * render calls generated on it. Named by the checks only: the build compiles a React view with
- * no types at all, and refusing to build for want of them would stop a project that runs.
+ * render calls generated on it. Never said by the build, which compiles a React view with no
+ * types at all: refusing to build for want of them would stop a project that runs.
  */
 export function typesProblems(
   root: string,
-  assemblies: readonly DiscoveredAssembly[],
+  assemblies: readonly Pick<DiscoveredAssembly, "renderer">[],
 ): readonly ProjectProblem[] {
   if (!assemblies.some((assembly) => assembly.renderer === "react")) return [];
   return REACT_TYPES.filter((name) => findPackage(root, name) === undefined).map((name) => ({
