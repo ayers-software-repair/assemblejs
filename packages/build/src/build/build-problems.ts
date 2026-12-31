@@ -12,7 +12,7 @@ import { rendererProblems } from "./renderer-problems.js";
 /**
  * Everything that would stop a project building, found before the bundler runs: no server file,
  * or one that leads out of the project,
- * a view whose renderer this version cannot build, a renderer package or the Svelte compiler the
+ * a view whose renderer this version cannot build, a renderer package or a framework the
  * project has not installed, and a framework view with a `.client.ts`, whose browser behaviour is
  * its component already, and a stylesheet the build cannot carry into `dist/` intact. `check`
  * reports the same list, so it never answers clean for a project `build` would refuse.

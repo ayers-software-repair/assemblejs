@@ -15,13 +15,17 @@ describe("the renderers a build can wire", () => {
     expect(Object.hasOwn(RENDERER_PACKAGES, "html")).toBe(false);
   });
 
-  // Svelte and Vue views are compiled by the compiler the project installed, so it must have one.
-  it("names the framework itself for the two a build compiles with the project's own compiler", () => {
+  // Every framework view imports its framework, so the project must have it.
+  it("names the framework's own package for each framework, and none for a template", () => {
     expect(
-      Object.values(RENDERER_PACKAGES).flatMap(({ name, compiler }) =>
-        compiler === undefined ? [] : [[name, compiler]],
+      Object.values(RENDERER_PACKAGES).flatMap(({ name, framework }) =>
+        framework === undefined ? [] : [[name, framework]],
       ),
     ).toEqual([
+      ["lit", "lit"],
+      ["preact", "preact"],
+      ["react", "react"],
+      ["solid", "solid-js"],
       ["svelte", "svelte"],
       ["vue", "vue"],
     ]);
