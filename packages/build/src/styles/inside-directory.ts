@@ -8,10 +8,9 @@ const beneath = (step: string): boolean =>
 
 /**
  * Whether a file lies inside a directory: by how its path is written first, so that one written
- * outside is never looked for, and then by where it really leads, every link in either path
- * followed. A file that is not there, written inside, is inside. A stylesheet's references are
- * copied into the public build, so one that leads out of its assembly's directory, by `../` or
- * by a link, would publish whatever file it names.
+ * outside is never looked for, and then by where it really leads, links followed. A file that is
+ * not there, written inside, is inside. What a stylesheet names is copied into the public build,
+ * so one that leads out of its assembly's directory would publish whatever it names.
  */
 export function insideDirectory(directory: string, file: string): boolean {
   if (!beneath(relative(resolve(directory), resolve(file)))) return false;
