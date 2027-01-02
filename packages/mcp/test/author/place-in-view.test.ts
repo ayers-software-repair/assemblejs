@@ -83,7 +83,12 @@ describe("placing one assembly in another's view through the agent surface", () 
       '<section>\n<assembly name="nav"></assembly>\n<assembly name="cart"></assembly>\n</section>',
     );
     // A template in a language that holds the directive as markup is written the same way.
-    expect((await placeInView(resolveRoot(dir), "card", "cart", { at: "end" })).ok).toBe(true);
+    expect(await placeInView(resolveRoot(dir), "card", "cart", { at: "end" })).toMatchObject({
+      ok: true,
+      next: [
+        'see "cart" inside it with render_assembly on card, while the project\'s dev server runs (npx assemblejs dev): only its engine renders an ejs view',
+      ],
+    });
     expect(readFileSync(join(dir, "src/assemblies/card/card.ejs"), "utf8")).toBe(
       '<article><%= data.title %></article>\n<assembly name="cart"></assembly>',
     );

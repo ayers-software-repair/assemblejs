@@ -1,7 +1,7 @@
 // Copyright Ayers Electronics Inc. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from "node:fs";
-import { discoverAssemblies, isOccupied, realIo, viewFindings } from "@asmjs/build";
+import { aRenderer, discoverAssemblies, isOccupied, realIo, viewFindings } from "@asmjs/build";
 import type { ProjectProblem } from "@asmjs/build";
 import { placeAssembly } from "@asmjs/cli";
 import type { PlacementPosition } from "@asmjs/cli";
@@ -131,9 +131,11 @@ export async function placeInView(
           ]
         : []),
 
-      renderer === "html"
-        ? `see "${name}" inside it with render_assembly on ${parent}`
-        : `build the project to see it: a ${renderer} view renders only through its engine`,
+      `see "${name}" inside it with render_assembly on ${parent}${
+        renderer === "html"
+          ? ""
+          : `, while the project's dev server runs (npx assemblejs dev): only its engine renders ${aRenderer(renderer)} view`
+      }`,
     ],
   };
 }

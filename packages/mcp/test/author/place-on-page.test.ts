@@ -60,7 +60,7 @@ describe("placing an assembly through the agent surface", () => {
     const dir = project();
     const once = placeOnPage(resolveRoot(dir), "home", "cart", { at: "end" });
     expect(once.result).toMatchObject({ placed: 1 });
-    expect(once.next).toEqual(["see the page with compose_page on src/pages/home/home.html"]);
+    expect(once.next).toEqual(["see the page with compose_page on home"]);
     const again = placeOnPage(resolveRoot(dir), "home", "cart", { at: "end" });
     expect(again).toMatchObject({ ok: true, result: { placed: 2 } });
     expect(again.next?.[0]).toBe(
