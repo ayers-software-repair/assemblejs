@@ -76,6 +76,23 @@ describe("the relay of a remote's api calls", () => {
     expect(call?.headers["content-type"]).toMatch(/^application\/json/);
   });
 
+  // A JSON string arrived at the remote without its quotes, labelled JSON, which no parser reads.
+  it("passes a JSON body that is a string on as JSON, and plain text as it came", async () => {
+    for (const [type, payload] of [
+      ["application/json", '"kettle"'],
+      ["text/plain", "kettle"],
+    ] as const) {
+      await app.inject({
+        method: "POST",
+        url: relay(SHOP, "/api/restock"),
+        headers: { "content-type": type },
+        payload,
+      });
+      expect(calls.at(-1)?.body, type).toBe(payload);
+      expect(calls.at(-1)?.headers["content-type"], type).toBe(type);
+    }
+  });
+
   it("passes the remote's status through, a 404 and a 500 alike", async () => {
     for (const status of [404, 500]) {
       answer.status = status;
