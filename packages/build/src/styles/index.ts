@@ -3,6 +3,7 @@
 export type { AssemblyStyles } from "./assembly-styles.js";
 export { carryReferences } from "./carry-references.js";
 export { insideDirectory } from "./inside-directory.js";
+export { readDocumentStart } from "./read-document-start.js";
 export { scopeCss } from "./scope-css.js";
 export { shadowCss } from "./shadow-css.js";
 export { siblingOfEnvelope } from "./sibling-of-envelope.js";

@@ -74,6 +74,8 @@ for (const framework of FRAMEWORKS) {
     const bump = page.locator(`#${framework}-bump`);
     // Styled and captured from the server's markup, before the script that hydrates it runs.
     await expect(bump).toHaveCSS("color", "rgb(0, 128, 0)");
+    // The stylesheet's :root is the envelope, in a shadow root as out of one.
+    if (framework === "react") await expect(host).toHaveCSS("letter-spacing", "1px");
     await bump.evaluate((element) => ((window as unknown as { kept: Element }).kept = element));
     release();
     // Every island's own module fetched, after which each mounts at once.
