@@ -11,6 +11,9 @@ const root = mkdtempSync(join(tmpdir(), "assets-"));
 writeFileSync(join(root, "client-1a2b.js"), "export {};");
 writeFileSync(join(root, "chunk.mjs"), "export {};");
 writeFileSync(join(root, "s p.js"), "export {};");
+for (const name of ["LOGO-1a2b.SVG", "photo-1a2b.jpeg", "face-1a2b.ttf", "face-1a2b.otf"]) {
+  writeFileSync(join(root, name), "");
+}
 writeFileSync(join(tmpdir(), "outside-secret.txt"), "hunter2");
 const app = Fastify({ logger: false });
 
@@ -40,6 +43,19 @@ describe("serving a build's browser files", () => {
     expect(cached.statusCode).toBe(200);
     const module = await app.inject({ method: "GET", url: "/_assemblejs/assets/chunk.mjs" });
     expect(module.headers["content-type"]).toBe("text/javascript; charset=utf-8");
+  });
+
+  // A browser draws an svg only when it is served as one.
+  it("declares the type of an image or a font a stylesheet named, however its name is cased", async () => {
+    for (const [name, type] of [
+      ["LOGO-1a2b.SVG", "image/svg+xml"],
+      ["photo-1a2b.jpeg", "image/jpeg"],
+      ["face-1a2b.ttf", "font/ttf"],
+      ["face-1a2b.otf", "font/otf"],
+    ] as const) {
+      const response = await app.inject({ method: "GET", url: `/_assemblejs/assets/${name}` });
+      expect(response.headers["content-type"], name).toBe(type);
+    }
   });
 
   it("answers a missing file with the failure body", async () => {
