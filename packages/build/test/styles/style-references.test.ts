@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 import { styleReferences } from "@asmjs/build";
 
 describe("the files a CSS value names beside its stylesheet", () => {
-  it("finds a relative url however it is quoted", () => {
+  it("finds the path of a relative url however it is quoted", () => {
     expect(
       styleReferences(`url(./bg.png) no-repeat, url("img/a b.svg#x"), url( 'c.woff2' )`),
-    ).toEqual(["./bg.png", "img/a b.svg#x", "c.woff2"]);
+    ).toEqual(["./bg.png", "img/a b.svg", "c.woff2"]);
   });
 
   it("leaves what the browser resolves the same anywhere", () => {

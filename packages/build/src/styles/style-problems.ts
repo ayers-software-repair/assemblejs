@@ -13,11 +13,8 @@ import { styleReferences } from "./style-references.js";
 
 /**
  * Everything in the assemblies' stylesheets the build could not carry into `dist/` intact: CSS
- * it cannot parse, and so cannot scope; an `@import` of a file beside it, which the served sheet
- * could not reach; a `url()` naming a file that is not there, or one outside the assembly's own
- * directory, which the build would otherwise publish; and a selector reaching a sibling of the
- * assembly's own envelope, which is outside it. `build` and `check` both report
- * these, before anything is bundled.
+ * it cannot parse, an `@import` of a file beside it, a named file that is missing or outside the
+ * assembly's directory, and a selector reaching a sibling of the envelope.
  */
 export function styleProblems(
   project: string,
@@ -70,7 +67,7 @@ export function styleProblems(
       });
       root.walkDecls((declaration) => {
         for (const reference of styleReferences(declaration.value)) {
-          const target = resolve(dirname(file), reference.split(/[?#]/)[0] ?? "");
+          const target = resolve(dirname(file), reference);
           // Asked first, so that a file named outside the assembly is not so much as looked
           // for: whether it is there is not this project's to say.
           if (!insideDirectory(assembly.directory, target)) {
