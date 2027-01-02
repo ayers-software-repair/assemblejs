@@ -65,14 +65,14 @@ export function registerRelay(
     const carries =
       request.body !== undefined && request.method !== "GET" && request.method !== "HEAD";
     if (carries) headers["content-type"] = request.headers["content-type"] ?? "application/json";
+    // The router hands on plain text as it came and reads the rest as JSON, strings included.
+    const text = mediaType(headers["content-type"] ?? "") === "text/plain";
     let response: Response;
     try {
       response = await fetchImpl(target.href, {
         method: request.method,
         headers,
-        ...(carries
-          ? { body: typeof request.body === "string" ? request.body : JSON.stringify(request.body) }
-          : {}),
+        ...(carries ? { body: text ? `${request.body}` : JSON.stringify(request.body) } : {}),
         redirect: "manual",
         signal: AbortSignal.timeout(DEFAULT_DEADLINE),
       });
