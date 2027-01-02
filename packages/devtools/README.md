@@ -5,8 +5,11 @@ Read-only inspection for an AssembleJS development server: assemblies, pages, AP
 ## Install
 
 ```sh
-npm install --save-dev @asmjs/devtools
+npm install @asmjs/devtools
 ```
+
+Install it as a dependency, not a development one. The server file imports it, so a production
+server needs the package to start, though it mounts none of its routes.
 
 Requires `@asmjs/core` and Node.js 22 or newer.
 
