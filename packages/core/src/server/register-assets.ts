@@ -16,21 +16,22 @@ const TYPES: Readonly<Record<string, string>> = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
   ".webp": "image/webp",
   ".gif": "image/gif",
   ".ico": "image/x-icon",
   ".avif": "image/avif",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".otf": "font/otf",
   ".wasm": "application/wasm",
 };
 
 /**
- * Serves the files a build wrote, and nothing else.
- *
- * Every name carries its content hash, so a file is immutable for as long as its url exists and
- * may be cached for a year, and the type is declared, never sniffed. A url not in the boot-time
- * listing is a 404 whatever it contains, its query aside.
+ * Serves the files a build wrote, and nothing else: any url not listed at boot is a 404, its
+ * query aside. Each is served under a declared type, never sniffed, and may be cached for a year,
+ * as its name carries its content's hash.
  */
 export function registerAssets(app: FastifyInstance, files: ReadonlyMap<string, string>): void {
   app.get(`${ASSET_ROUTE_PREFIX}/*`, async (request, reply) => {
@@ -39,7 +40,7 @@ export function registerAssets(app: FastifyInstance, files: ReadonlyMap<string, 
     if (file === undefined) return reply.code(404).send(renderFailure(newCorrelationId()));
     return (
       reply
-        .header("content-type", TYPES[extname(file)] ?? "application/octet-stream")
+        .header("content-type", TYPES[extname(file).toLowerCase()] ?? "application/octet-stream")
         .header("x-content-type-options", "nosniff")
         // A page on another origin that places one of this server's assemblies loads these as
         // module scripts, which a browser fetches with CORS. They are public and immutable.
