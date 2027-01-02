@@ -6,7 +6,8 @@
  * a package the built server imports that the project does not list in its dependencies (one
  * listed only in devDependencies builds and is then missing), a subpath import the build left
  * for the runtime to resolve, which a deploy's package.json does not map, and a `workspace:` or
- * `catalog:` specifier, which only the workspace it came from can install.
+ * `catalog:` specifier, of a dependency or of an override, which only the workspace it came
+ * from can install.
  */
 export function deployProblems(
   imports: readonly string[],
@@ -32,7 +33,14 @@ export function deployProblems(
         : `the server imports ${name}, which package.json does not list: add it to dependencies`,
     );
   }
-  for (const [name, specifier] of Object.entries(dependencies)) {
+  const specifiers = (held: Readonly<Record<string, unknown>>): [string, unknown][] =>
+    Object.entries(held).flatMap(([name, value]) =>
+      typeof value === "object" && value !== null
+        ? specifiers(value as Record<string, unknown>)
+        : [[name, value]],
+    );
+  const forced = [field("overrides"), field("resolutions"), { pnpm: field("pnpm")["overrides"] }];
+  for (const [name, specifier] of [dependencies, ...forced].flatMap(specifiers)) {
     if (/^(workspace|catalog):/.test(String(specifier))) {
       problems.push(
         `${name} is "${String(specifier)}", which only its workspace can install: give it a version`,

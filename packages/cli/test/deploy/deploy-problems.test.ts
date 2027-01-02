@@ -29,4 +29,16 @@ describe("what would make a deploy fail where it is installed", () => {
       'pinned is "catalog:", which only its workspace can install: give it a version',
     ]);
   });
+
+  it("names one a project forces on its dependencies' own, since a deploy carries those", () => {
+    expect(
+      deployProblems([], {
+        overrides: { web: { cookie: "catalog:" }, qs: "6.1.2" },
+        pnpm: { overrides: { tar: "workspace:*" } },
+      }),
+    ).toEqual([
+      'cookie is "catalog:", which only its workspace can install: give it a version',
+      'tar is "workspace:*", which only its workspace can install: give it a version',
+    ]);
+  });
 });
