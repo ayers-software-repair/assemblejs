@@ -66,6 +66,46 @@ describe("an agent building a page through the server's own surface", () => {
     expect(answer.problems[0]).toMatchObject({ rule: "a-placement-names-an-assembly" });
     expect(readFileSync(join(dir, "src", "pages", "home", "home.html"), "utf8")).toBe(before);
   });
+
+  // Each was placed somewhere else than it was asked for, and answered ok.
+  it("refuses a position it does not take, and two at once, and places nothing", async () => {
+    await call("create_project", { name: "shop" });
+    const home = (): string => readFileSync(join(dir, "src", "pages", "home", "home.html"), "utf8");
+    const before = home();
+    const named = { page: "home", name: "hello" };
+    // `position` is how plan_page_placement is given one.
+    const misnamed = await client.callTool({
+      name: "place_assembly",
+      arguments: { ...named, position: { at: "start" } },
+    });
+    expect(misnamed).toMatchObject({
+      isError: true,
+      content: [{ text: expect.stringContaining('Unrecognized key: "position"') as string }],
+    });
+    for (const two of [
+      { at: "start", before: "hello" },
+      { after: "hello", before: "hello" },
+    ]) {
+      expect(await call("place_assembly", { ...named, ...two })).toMatchObject({
+        ok: false,
+        problems: ["name one position: at, after or before, and not two"],
+      });
+    }
+    expect(home()).toBe(before);
+  });
+});
+
+describe("what an agent can call", () => {
+  // An argument a tool drops in silence is one the agent believes was followed.
+  it("says of every tool with arguments that it takes no others", async () => {
+    const { tools } = await client.listTools();
+    const open = tools.filter(
+      ({ inputSchema }) =>
+        Object.keys(inputSchema.properties ?? {}).length > 0 &&
+        inputSchema["additionalProperties"] !== false,
+    );
+    expect(open.map((tool) => tool.name)).toEqual([]);
+  });
 });
 
 // Each assembly is a resource of its own, so a client that listed them must hear when a tool
