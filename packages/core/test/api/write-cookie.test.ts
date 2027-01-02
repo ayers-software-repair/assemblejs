@@ -32,6 +32,19 @@ describe("writing a cookie", () => {
     expect(readCookies(written)["who"]).toBe("a b;c=d");
   });
 
+  // Encoded, "cart+eu" was sent as "cart%2Beu", which is the name readCookies then gave it.
+  it("sends the name as written, so readCookies finds it by that name", () => {
+    for (const name of ["cart+eu", "user:id", "__Host-session", "a%2Bb"]) {
+      expect(readCookies(writeCookie(name, { value: "1" }))[name], name).toBe("1");
+    }
+  });
+
+  it("refuses a name no cookie can have", () => {
+    for (const name of ["", "a b", "a;b", "a=b", "a\r\nb", "caf\u00e9"]) {
+      expect(() => writeCookie(name, { value: "1" }), name).toThrow(/may not be named/);
+    }
+  });
+
   it("refuses a path or domain that would add an attribute of its own", () => {
     expect(() => writeCookie("a", { value: "1", path: "/; Secure" })).toThrow(/Path/);
     expect(() => writeCookie("a", { value: "1", domain: "x\r\ny" })).toThrow(/Domain/);
