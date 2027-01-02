@@ -41,11 +41,11 @@ export function registerSeeingTools(server: McpServer, root: ProjectRoot): void 
       title: "Render one assembly now",
       description:
         "Renders an assembly and returns the envelope the server would emit, with every assembly its view places composed inside it, the account of each, and any problems. While the project's dev server runs (npx assemblejs dev), that server renders it, framework and template views included, and nothing of the project's code runs here; without one, a plain html view is rendered here with no service, so its data is empty, and any other view is answered with the reason. Use it right after writing one, to see what it actually produced rather than guessing. Its services are given the params and the query of the call, as they are given a visitor's: say them for an assembly placed on a page whose route has a parameter.",
-      inputSchema: {
+      inputSchema: z.strictObject({
         name: z.string().describe("the assembly's name, which is its directory"),
         params: ARRIVED.params,
         query: ARRIVED.query,
-      },
+      }),
     },
     answering(async ({ name, params, query }) => {
       const rendered = await renderAssembly(root, name, undefined, arrivedWith(params, query));
@@ -67,11 +67,11 @@ export function registerSeeingTools(server: McpServer, root: ProjectRoot): void 
       title: "Compose a page now",
       description:
         "Composes one of the project's pages, by name, under the policy its declaration writes, and returns the html with one diagnostic per placement, and beneath it one per assembly that placement's own view placed. While the project's dev server runs, every placement is asked of it, so the page is what the project serves; without one, placements are composed from the assemblies on disk, and one whose view is not plain html falls back with the reason among the problems. A placement from another server is composed deferred, as the browser fills it; nothing is fetched. A placement that fell back looks identical in the markup; the diagnostic is what says it did. A page whose route has a parameter, /product/:sku, is composed for the visitor the call describes: give each parameter a value in params, and a query where the page reads one. One left out is said among the problems, as no visitor arrives without it.",
-      inputSchema: {
+      inputSchema: z.strictObject({
         page: z.string().describe("the page's name, which is its directory under src/pages"),
         params: ARRIVED.params,
         query: ARRIVED.query,
-      },
+      }),
     },
     answering(async ({ page, params, query }) => {
       const composed = await composePage(root, page, arrivedWith(params, query));
@@ -89,7 +89,9 @@ export function registerSeeingTools(server: McpServer, root: ProjectRoot): void 
       title: "Why a rule exists",
       description:
         "The reason behind one of the framework's rules, so an agent can decide rather than comply.",
-      inputSchema: { id: z.string().describe("the rule's id, from assemblejs://rules") },
+      inputSchema: z.strictObject({
+        id: z.string().describe("the rule's id, from assemblejs://rules"),
+      }),
     },
     answering(({ id }) => {
       const rule = findRule(id);

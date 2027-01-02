@@ -23,7 +23,7 @@ export function registerSourceTools(server: McpServer, root: ProjectRoot): void 
       title: "Plan a page placement without writing",
       description:
         "Returns one exact before/after page-source change using the CLI placement parser. Preserves other markup and ignores inert markers. Refuses missing or ambiguous neighbours and bounded/linked-source violations. The assembly may be planned alongside new files; this does not create it or prove the project valid. Review the change, apply exact bases with apply_source_changes and run check.",
-      inputSchema: {
+      inputSchema: z.strictObject({
         page: z.string().min(1).max(256),
         name: z.string().min(1).max(256),
         position: z
@@ -33,7 +33,7 @@ export function registerSourceTools(server: McpServer, root: ProjectRoot): void 
             z.strictObject({ before: z.string().min(1).max(256) }),
           ])
           .default({ at: "end" }),
-      },
+      }),
     },
     answering(({ page, name, position }) => planPagePlacement(root, page, name, position)),
   );
@@ -53,7 +53,7 @@ export function registerSourceTools(server: McpServer, root: ProjectRoot): void 
       title: "Read project source",
       description:
         "Reads actual confined UTF-8 source, limited to 65536 bytes. Refuses linked paths and generated or host metadata. Does not execute source.",
-      inputSchema: { path },
+      inputSchema: z.strictObject({ path }),
     },
     answering(({ path }) => readSource(root, path)),
   );
@@ -63,7 +63,7 @@ export function registerSourceTools(server: McpServer, root: ProjectRoot): void 
       title: "Apply reviewed source changes",
       description:
         "Writes exact supplied UTF-8 changes after checking every expected base. Null before requires an absent file. Client must obtain approval in approval mode before calling. Refuses observed stale sources; no multi-file transaction or hostile-filesystem compare-and-swap guarantee. Reports completed and attempted paths on failure. Run check and verify the actual preview afterward.",
-      inputSchema: {
+      inputSchema: z.strictObject({
         changes: z
           .array(
             z.object({
@@ -77,7 +77,7 @@ export function registerSourceTools(server: McpServer, root: ProjectRoot): void 
           .describe(
             "reviewed additions/replacements; at most 65536 bytes per value and 131072 bytes in total",
           ),
-      },
+      }),
     },
     answering(({ changes }) => notifyAuthoring(server, applySourceChanges(root, changes))),
   );
